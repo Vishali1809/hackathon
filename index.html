@@ -310,10 +310,23 @@
 
                         <!-- Right Panel: Compounding Fees Breakdown -->
                         <div class="glass-card geofenced-right-panel">
-                            <div class="card-header border-bottom">
+                            <div class="card-header border-bottom" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
                                 <div class="card-title-group">
                                     <span class="card-icon"></span>
                                     <h3 id="geo-fees-header-title">Compounding Fees: Chennai</h3>
+                                </div>
+                                <div class="filter-group" style="display: flex; align-items: center; gap: 8px;">
+                                    <label for="geo-filter-category" style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600; white-space: nowrap;">Category:</label>
+                                    <select id="geo-filter-category" style="padding: 6px 12px; font-size: 0.82rem; border-radius: 6px; background: var(--bg-glass); border: 1px solid var(--border-glass); color: var(--text-primary); cursor: pointer; min-width: 160px; outline: none; transition: var(--transition-smooth);">
+                                        <option value="all">All Violations</option>
+                                        <option value="speeding">Over Speeding</option>
+                                        <option value="safety">No Helmet / Seatbelt</option>
+                                        <option value="license">Driving Without License</option>
+                                        <option value="substances">Drunk Driving</option>
+                                        <option value="environmental">No Valid PUC Certificate</option>
+                                        <option value="mobile">Using Mobile While Driving</option>
+                                        <option value="parking">Wrong Parking</option>
+                                    </select>
                                 </div>
                             </div>
                             <div class="card-body" style="padding-top: 20px;">

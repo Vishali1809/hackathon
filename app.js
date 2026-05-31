@@ -2679,6 +2679,13 @@ function initGeoLookup() {
         btnGeoDetect.addEventListener('click', triggerGeoPageGPS);
     }
     
+    const geoFilterCategory = document.getElementById('geo-filter-category');
+    if (geoFilterCategory) {
+        geoFilterCategory.addEventListener('change', () => {
+            renderGeoLocalFees();
+        });
+    }
+    
     const isCached = localStorage.getItem('drivelegal_last_country') !== null;
     const source = isCached ? 'cached' : 'manual';
     syncGeoLocationToGlobal(appState.country, appState.state, appState.city, source);
@@ -2757,6 +2764,11 @@ function syncGeoLocationToGlobal(country, state, city, source = 'manual') {
         }
         if (geoSelectCity) {
             geoSelectCity.value = city;
+        }
+        
+        const geoFilterCategory = document.getElementById('geo-filter-category');
+        if (geoFilterCategory) {
+            geoFilterCategory.value = 'all';
         }
         
         updateLocationDisplay();
@@ -2975,7 +2987,12 @@ function renderGeoLocalFees() {
     
     feesList.innerHTML = '';
     
+    const geoFilterCategory = document.getElementById('geo-filter-category');
+    const selectedCategory = geoFilterCategory ? geoFilterCategory.value : 'all';
+    
     Object.keys(stateData.violations).forEach(key => {
+        if (selectedCategory !== 'all' && key !== selectedCategory) return;
+        
         const v = stateData.violations[key];
         
         const modifier = v.vehicleModifiers[appState.vehicleType] || 1.0;
@@ -3017,4 +3034,8 @@ function renderGeoLocalFees() {
         
         feesList.appendChild(card);
     });
+    
+    if (!feesList.children.length) {
+        feesList.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:30px;grid-column: 1 / -1;width: 100%;">No compounding violations match this category.</div>`;
+    }
 }
