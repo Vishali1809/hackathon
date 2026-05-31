@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DriveLegal — AI Traffic Law Intelligence & Challan Calculator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+
+    <!-- Offline Banner -->
+    <div id="offline-banner" class="offline-banner hidden">
+        <span>Offline Mode — Using local cached data (IndexedDB)</span>
+    </div>
+
+    <!-- Sidebar Master Layout -->
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-area">
+                    <div class="logo-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            <circle cx="12" cy="11" r="3"/>
+                            <path d="M12 14v4"/>
+                        </svg>
+                    </div>
+                    <div class="logo-text">
+                        <h1>Drive<span>Legal</span></h1>
+                        <span class="tagline">AI Law Intelligence</span>
+                    </div>
+                </div>
+                <button class="btn-icon btn-sidebar-close" id="btn-sidebar-close" title="Close Sidebar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul class="nav-links">
+                    <li>
+                        <button class="nav-item active" data-view="dashboard">
+                            <span class="nav-icon"></span>
+                            <span class="nav-label">Dashboard</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="nav-item" data-view="ai-assistant">
+                            <span class="nav-icon"></span>
+                            <span class="nav-label">AI Assistant</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="nav-item" data-view="geofenced-lookup">
+                            <span class="nav-icon"></span>
+                            <span class="nav-label">Geo-Fenced Lookup</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="nav-item" data-view="calculator">
+                            <span class="nav-icon"></span>
+                            <span class="nav-label">Challan Calculator</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="nav-item" data-view="explorer">
+                            <span class="nav-icon"></span>
+                            <span class="nav-label">Traffic Law Explorer</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="nav-item" data-view="travel">
+                            <span class="nav-icon"></span>
+                            <span class="nav-label">Travel Rules Assistant</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="nav-item" data-view="signs">
+                            <span class="nav-icon"></span>
+                            <span class="nav-label">Sign Recognition</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="nav-item" data-view="rights">
+                            <span class="nav-icon"></span>
+                            <span class="nav-label">Citizen Rights</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="nav-item" data-view="settings">
+                            <span class="nav-icon"></span>
+                            <span class="nav-label">Settings</span>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <p>© 2026 DriveLegal</p>
+                <span class="footer-version">v2.1.0 Premium</span>
+            </div>
+        </aside>
+
+        <!-- Main Body Wrapper -->
+        <div class="main-content">
+            <header class="app-header">
+                <div class="header-left">
+                    <button class="btn-icon btn-sidebar-toggle" id="btn-sidebar-toggle" title="Open Sidebar">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="3" y1="12" x2="21" y2="12"/>
+                            <line x1="3" y1="6" x2="21" y2="6"/>
+                            <line x1="3" y1="18" x2="21" y2="18"/>
+                        </svg>
+                    </button>
+                    <h2 class="view-title" id="current-view-title">Dashboard</h2>
+                </div>
+                
+                <div class="status-bar">
+                    <div class="status-item" id="status-location-tag">
+                        <span class="status-dot pulsing" id="location-dot"></span>
+                        <span class="status-label">Location: </span>
+                        <span class="status-value" id="current-location-display">Detecting...</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-dot green"></span>
+                        <span class="status-label">AI Engine: </span>
+                        <span class="status-value">Claude API</span>
+                    </div>
+                    <div class="status-item" id="status-db-tag">
+                        <span class="status-dot green" id="db-status-dot"></span>
+                        <span class="status-label">Database: </span>
+                        <span class="status-value" id="db-status-text">Cloud Sync</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="view-container">
+                
+                <!-- VIEW 1: DASHBOARD OVERVIEW -->
+                <section class="view-section" id="view-dashboard">
+                    <div class="dashboard-stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon-wrapper">DL</div>
+                            <div class="stat-info">
+                                <span class="stat-number">140+</span>
+                                <span class="stat-label">Fines Indexed</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon-wrapper">GL</div>
+                            <div class="stat-info">
+                                <span class="stat-number">8</span>
+                                <span class="stat-label">Countries Active</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon-wrapper">RT</div>
+                            <div class="stat-info">
+                                <span class="stat-number">30+</span>
+                                <span class="stat-label">Driver Rights Listed</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon-wrapper">DB</div>
+                            <div class="stat-info">
+                                <span class="stat-number">Offline</span>
+                                <span class="stat-label">IndexedDB Ready</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="welcome-banner glass-card">
+                        <div class="welcome-content">
+                            <h3>Welcome to DriveLegal AI Portal</h3>
+                            <p>Get instant location-specific traffic law advice, calculate vehicle fines, review traveling requirements across regions, or recognize traffic sign meanings dynamically.</p>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-secondary-grid">
+                        <div class="glass-card flex-grow">
+                            <div class="card-header border-bottom">
+                                <div class="card-title-group">
+                                    <span class="card-icon"></span>
+                                    <h3>Latest Road Safety Updates</h3>
+                                </div>
+                            </div>
+                            <div class="card-body" style="padding-top: 18px;">
+                                <ul class="updates-list">
+                                    <li>
+                                        <strong>Kerala AI Camera Rollout</strong>: AI cameras are now active across Kerala state and national highways, auto-issuing seatbelt and double-rider helmet fines.
+                                    </li>
+                                    <li>
+                                        <strong>Delhi NCR Pollution Checks</strong>: High enforcement has begun near NCR borders checking for valid PUC certification. Base fines are ₹10,000.
+                                    </li>
+                                    <li>
+                                        <strong>California Hands-Free laws</strong>: California law enforcement continues zero-tolerance checks on drivers holding mobile devices while driving.
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="glass-card flex-grow" id="dash-gps-widget">
+                            <div class="card-header border-bottom">
+                                <div class="card-title-group">
+                                    <span class="card-icon"></span>
+                                    <h3>Geo-Fenced Lookup Status</h3>
+                                </div>
+                            </div>
+                            <div class="card-body" style="padding-top: 18px;">
+                                <div class="widget-row">
+                                    <span class="widget-label">GPS Status:</span>
+                                    <span class="widget-value" id="dash-gps-status"><span class="status-dot green"></span> Active</span>
+                                </div>
+                                <div class="widget-row">
+                                    <span class="widget-label">Detected Location:</span>
+                                    <span class="widget-value" id="dash-gps-location">Chennai, Tamil Nadu</span>
+                                </div>
+                                <div class="widget-row">
+                                    <span class="widget-label">Local Fees Loaded:</span>
+                                    <span class="widget-value" id="dash-gps-fees">Yes</span>
+                                </div>
+                                <div class="widget-row">
+                                    <span class="widget-label">Traffic Database Synced:</span>
+                                    <span class="widget-value" id="dash-gps-sync">Yes</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW: GEO-FENCED LOOKUP -->
+                <section class="view-section hidden" id="view-geofenced-lookup">
+                    <div class="geofenced-lookup-grid">
+                        
+                        <!-- Left Panel: GPS and Manual Fallback -->
+                        <div class="glass-card geofenced-left-panel">
+                            <div class="card-header border-bottom">
+                                <div class="card-title-group">
+                                    <span class="card-icon"></span>
+                                    <h3>GPS Location Service</h3>
+                                </div>
+                            </div>
+                            <div class="card-body" style="padding-top: 20px;">
+                                <div class="offline-banner hidden" id="geo-offline-banner" style="margin-bottom:16px;">
+                                    Offline Mode: Using Cached Location Data
+                                </div>
+                                
+                                <div class="gps-status-card">
+                                    <div class="status-indicator-row" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                                        <span class="gps-badge" style="font-size:0.75rem; text-transform:uppercase; color:var(--text-secondary); font-weight:700;">GPS Status</span>
+                                        <span class="status-value-badge" id="geo-gps-status-val" style="font-size:0.85rem; font-weight:600; display:flex; align-items:center; gap:6px;">
+                                            <span class="status-dot"></span> Inactive
+                                        </span>
+                                    </div>
+                                    <div class="location-coords" id="geo-coords-display" style="font-size:0.85rem; color:var(--text-primary); margin-bottom:6px; font-weight:500;">
+                                        Lat: --, Lng: --
+                                    </div>
+                                    <div class="last-updated-time" id="geo-last-updated" style="font-size:0.72rem; color:var(--text-muted);">
+                                        Last Updated: Never
+                                    </div>
+                                </div>
+
+                                <button class="btn-primary" id="btn-geo-detect" style="width: 100%; margin: 16px 0; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                                    Detect My Location
+                                </button>
+                                
+                                <div class="gps-warning-banner hidden" id="geo-gps-warning" style="margin-bottom:16px; font-size:0.82rem; color:var(--danger); padding:8px 12px; background:rgba(244,63,94,0.06); border:1px solid rgba(244,63,94,0.15); border-radius:6px;">
+                                    GPS Access Denied / Failed. Manually select location.
+                                </div>
+
+                                <div class="fallback-dropdown-panel" style="border-top:1px solid var(--border-glass); padding-top:16px;">
+                                    <h4 style="font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; font-weight: 700; letter-spacing: 0.5px;">Manual Fallback Selection</h4>
+                                    <div class="control-row">
+                                        <div class="input-group">
+                                            <label for="geo-select-country">Country</label>
+                                            <select id="geo-select-country">
+                                                <option value="IND">India</option>
+                                                <option value="USA">United States</option>
+                                                <option value="GBR">United Kingdom</option>
+                                                <option value="AUS">Australia</option>
+                                                <option value="SGP">Singapore</option>
+                                                <option value="ARE">UAE</option>
+                                                <option value="NPL">Nepal</option>
+                                                <option value="BTN">Bhutan</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="control-row col-2">
+                                        <div class="input-group">
+                                            <label for="geo-select-state">State / Region</label>
+                                            <select id="geo-select-state"></select>
+                                        </div>
+                                        <div class="input-group">
+                                            <label for="geo-select-city">City / District</label>
+                                            <select id="geo-select-city"></select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Compounding Fees Breakdown -->
+                        <div class="glass-card geofenced-right-panel">
+                            <div class="card-header border-bottom">
+                                <div class="card-title-group">
+                                    <span class="card-icon"></span>
+                                    <h3 id="geo-fees-header-title">Compounding Fees: Chennai</h3>
+                                </div>
+                            </div>
+                            <div class="card-body" style="padding-top: 20px;">
+                                <div class="jurisdiction-summary-card" style="display:grid; grid-template-columns:1fr 1fr; gap:16px; background:rgba(255,255,255,0.02); border:1px solid var(--border-glass); border-radius:8px; padding:12px; margin-bottom:16px;">
+                                    <div class="summary-item" style="display:flex; flex-direction:column; gap:4px;">
+                                        <span class="summary-label" style="font-size:0.7rem; text-transform:uppercase; color:var(--text-muted); font-weight:600;">Legal Framework</span>
+                                        <span class="summary-value" id="geo-lbl-framework" style="font-size:0.88rem; color:var(--accent); font-weight:700;">MVA Act 1988</span>
+                                    </div>
+                                    <div class="summary-item" style="display:flex; flex-direction:column; gap:4px;">
+                                        <span class="summary-label" style="font-size:0.7rem; text-transform:uppercase; color:var(--text-muted); font-weight:600;">State Fine Addition</span>
+                                        <span class="summary-value" id="geo-lbl-state-add" style="font-size:0.88rem; color:var(--text-primary); font-weight:700;">₹0</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="fees-list-container" id="geo-fees-list">
+                                    <!-- Dynamic list of compounding fees breakdown -->
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- VIEW 2: AI ASSISTANT -->
+                <section class="view-section hidden" id="view-ai-assistant">
+                    <div class="glass-card chatbot-card flex-grow">
+                        <div class="card-header border-bottom">
+                            <div class="card-title-group">
+                                <div class="bot-avatar">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M12 2a10 10 0 0 1 10 10c0 5.523-4.477 10-10 10S2 17.523 2 12A10 10 0 0 1 12 2z"/>
+                                        <path d="M12 18v-4M8 10h8"/>
+                                        <circle cx="9" cy="8" r="1"/>
+                                        <circle cx="15" cy="8" r="1"/>
+                                    </svg>
+                                    <span class="active-indicator"></span>
+                                </div>
+                                <div>
+                                    <h3>DriveLegal AI Assistant</h3>
+                                    <span class="subtitle">Powered by Groq AI · Location-Specific Legal Analyst</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="chat-messages" id="chat-messages-container">
+                            <div class="msg bot-msg">
+                                <div class="msg-bubble">
+                                    Hello! I'm the <strong>DriveLegal AI Assistant</strong> powered by Claude.<br><br>
+                                    I can analyze traffic regulations, central acts, local compounding fees, and state amendments for your specific location.<br><br>
+                                    Ask me anything about traffic laws, fines, or driver rights!
+                                </div>
+                                <span class="msg-time">Just now</span>
+                            </div>
+                        </div>
+
+                        <div class="suggestion-chips-container">
+                            <button class="suggest-chip" data-query="What is the fine for speeding here?">Speeding Penalty</button>
+                            <button class="suggest-chip" data-query="Fine for driving without a helmet or seatbelt?">Helmet / Seatbelt</button>
+                            <button class="suggest-chip" data-query="Can a traffic officer seize my physical license?">License Seizure Rights</button>
+                            <button class="suggest-chip" data-query="What are the drunk driving limits and penalties?">Drunk Driving Limit</button>
+                        </div>
+
+                        <div class="chat-input-area">
+                            <button id="btn-voice-chat" class="btn-mic" title="Voice Input" aria-label="Start voice input">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                                    <line x1="12" y1="19" x2="12" y2="23"/>
+                                    <line x1="8" y1="23" x2="16" y2="23"/>
+                                </svg>
+                            </button>
+                            <input type="text" id="chat-input" placeholder="Ask about traffic rules, fines, or driver rights..." autocomplete="off">
+                            <button id="btn-send-chat" class="btn-send">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="22" y1="2" x2="11" y2="13"/>
+                                    <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 3: CHALLAN CALCULATOR -->
+                <section class="view-section hidden" id="view-calculator">
+                    <div class="glass-card panel-calculator flex-grow">
+                        <div class="card-header border-bottom">
+                            <div class="card-title-group">
+                                <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="4" y="2" width="16" height="20" rx="2" ry="2"/>
+                                    <line x1="8" y1="6" x2="16" y2="6"/>
+                                    <path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/>
+                                </svg>
+                                <h3>Automated Challan Calculator</h3>
+                            </div>
+                        </div>
+                        <div class="card-body calc-form" style="padding-top: 18px;">
+                            <div class="input-group">
+                                <label for="select-vehicle">Vehicle Category</label>
+                                <select id="select-vehicle">
+                                    <option value="two-wheeler">Two-Wheeler (Motorcycle/Scooter)</option>
+                                    <option value="four-wheeler" selected>Four-Wheeler (Private Car)</option>
+                                    <option value="commercial">Commercial Vehicle (Truck/Bus/Taxi)</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label for="select-violation">Violation Type</label>
+                                <select id="select-violation"></select>
+                            </div>
+                            <div class="calculator-result" id="calculator-result-box">
+                                <div class="result-placeholder" id="calc-placeholder">Select fields above to calculate compounding fees.</div>
+                                <div class="result-content hidden" id="calc-result-details">
+                                    <div class="total-fine-container">
+                                        <span class="total-label">Estimated Penalty</span>
+                                        <span class="total-value" id="calc-total-value">₹0</span>
+                                    </div>
+                                    <div class="breakdown-list">
+                                        <div class="breakdown-item">
+                                            <span class="breakdown-label">National Act Base Fine:</span>
+                                            <span class="breakdown-val" id="calc-base-value">₹0</span>
+                                        </div>
+                                        <div class="breakdown-item">
+                                            <span class="breakdown-label" id="calc-state-label">State Amendment Addition:</span>
+                                            <span class="breakdown-val text-accent" id="calc-state-value">+₹0</span>
+                                        </div>
+                                        <div class="breakdown-item border-top">
+                                            <span class="breakdown-label">Local Compounding Fee:</span>
+                                            <span class="breakdown-val" id="calc-compound-value">₹0</span>
+                                        </div>
+                                    </div>
+                                    <div class="legal-clause" id="calc-legal-clause"></div>
+                                    <div class="action-alert" id="calc-action-alert"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 4: TRAFFIC LAW EXPLORER -->
+                <section class="view-section hidden" id="view-explorer">
+                    <div class="glass-card explorer-card flex-grow">
+                        <div class="card-header border-bottom">
+                            <div class="card-title-group">
+                                <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                </svg>
+                                <h3>Location Traffic Law Codex</h3>
+                            </div>
+                            <div class="explorer-controls">
+                                <input type="text" id="explorer-search" placeholder="Search sections, rules or keywords...">
+                                <select id="explorer-filter-category">
+                                    <option value="all">All Categories</option>
+                                    <option value="Speed">Speed & Driving</option>
+                                    <option value="Safety">Safety Equipment</option>
+                                    <option value="Documents">Documentation</option>
+                                    <option value="Substances">Substance Offenses</option>
+                                    <option value="Environmental">Pollution & Sound</option>
+                                    <option value="Parking">Parking & Stopping</option>
+                                    <option value="Mobile">Mobile & Distraction</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="explorer-table-container">
+                            <table class="explorer-table" id="explorer-laws-table">
+                                <thead>
+                                    <tr>
+                                        <th>Section Code</th>
+                                        <th>Violation / Offense</th>
+                                        <th>Category</th>
+                                        <th>Base Penalty</th>
+                                        <th id="table-header-state-fine">State Fine</th>
+                                        <th>Local Compounding</th>
+                                        <th>Total Est.</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="explorer-table-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 5: TRAVEL & DRIVING RULES ASSISTANT -->
+                <section class="view-section hidden" id="view-travel">
+                    <div class="glass-card travel-card flex-grow">
+                        <div class="card-header border-bottom">
+                            <div class="card-title-group">
+                                <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 2L2 22l10-6 10 6L12 2z"/>
+                                </svg>
+                                <h3>Travel & Driving Rules Assistant</h3>
+                            </div>
+                        </div>
+                        <div class="card-body" style="padding-top: 18px;">
+                            <div class="travel-selector-grid">
+                                <div class="input-group">
+                                    <label for="travel-from">From Location</label>
+                                    <select id="travel-from"></select>
+                                </div>
+                                <div class="travel-swap-container">
+                                    <button id="btn-travel-swap" class="btn-icon" title="Swap Locations">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M17 3L21 7L17 11M21 7H9M7 21L3 17L7 13M3 17H15"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <div class="input-group">
+                                    <label for="travel-to">To Location</label>
+                                    <select id="travel-to"></select>
+                                </div>
+                                <div class="travel-action-container">
+                                    <button id="btn-compare-rules" class="btn-primary" style="height: 44px; display: flex; align-items: center; justify-content: center; padding: 0 20px;">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px; margin-right: 8px;">
+                                            <circle cx="11" cy="11" r="8"/>
+                                            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                                        </svg>
+                                        Compare Rules
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Comparison Result Container -->
+                            <div id="travel-result-box" class="travel-result-box hidden">
+                                <div class="ai-summary-card" id="travel-ai-summary"></div>
+
+                                <div class="comparison-grid">
+                                    <div class="location-details-card" id="loc-from-details"></div>
+                                    <div class="location-details-card" id="loc-to-details"></div>
+                                </div>
+
+                                <div class="detailed-rules-container">
+                                    <h4>Comparison Details</h4>
+                                    <div class="rules-comparison-table">
+                                        <div class="comp-row">
+                                            <div class="comp-header">Speed Limits</div>
+                                            <div class="comp-val-from" id="comp-speed-from"></div>
+                                            <div class="comp-val-to" id="comp-speed-to"></div>
+                                        </div>
+                                        <div class="comp-row">
+                                            <div class="comp-header">Helmet Rules</div>
+                                            <div class="comp-val-from" id="comp-helmet-from"></div>
+                                            <div class="comp-val-to" id="comp-helmet-to"></div>
+                                        </div>
+                                        <div class="comp-row">
+                                            <div class="comp-header">Seatbelt Rules</div>
+                                            <div class="comp-val-from" id="comp-seatbelt-from"></div>
+                                            <div class="comp-val-to" id="comp-seatbelt-to"></div>
+                                        </div>
+                                        <div class="comp-row">
+                                            <div class="comp-header">Drunk Driving / DUI Limit</div>
+                                            <div class="comp-val-from" id="comp-drunk-from"></div>
+                                            <div class="comp-val-to" id="comp-drunk-to"></div>
+                                        </div>
+                                        <div class="comp-row">
+                                            <div class="comp-header">Mobile Phone Usage</div>
+                                            <div class="comp-val-from" id="comp-mobile-from"></div>
+                                            <div class="comp-val-to" id="comp-mobile-to"></div>
+                                        </div>
+                                        <div class="comp-row">
+                                            <div class="comp-header">Required Documents</div>
+                                            <div class="comp-val-from" id="comp-docs-from"></div>
+                                            <div class="comp-val-to" id="comp-docs-to"></div>
+                                        </div>
+                                        <div class="comp-row">
+                                            <div class="comp-header">Emergency Numbers</div>
+                                            <div class="comp-val-from" id="comp-emergency-from"></div>
+                                            <div class="comp-val-to" id="comp-emergency-to"></div>
+                                        </div>
+                                        <div class="comp-row">
+                                            <div class="comp-header">Traffic Enforcement</div>
+                                            <div class="comp-val-from" id="comp-enforcement-from"></div>
+                                            <div class="comp-val-to" id="comp-enforcement-to"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="travel-tips-container">
+                                    <h4>Travel & Driving Tips</h4>
+                                    <div class="tips-grid">
+                                        <div class="tips-column">
+                                            <h5>Tips for driving in <span id="tips-from-name"></span></h5>
+                                            <ul id="tips-from-list"></ul>
+                                        </div>
+                                        <div class="tips-column">
+                                            <h5>Tips for driving in <span id="tips-to-name"></span></h5>
+                                            <ul id="tips-to-list"></ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 6: TRAFFIC SIGN RECOGNITION -->
+                <section class="view-section hidden" id="view-signs">
+                    <div class="glass-card sign-recognition-card flex-grow">
+                        <div class="card-header border-bottom">
+                            <div class="card-title-group">
+                                <span class="card-icon"></span>
+                                <h3>Traffic Sign Recognition Assistant</h3>
+                            </div>
+                        </div>
+                        <div class="card-body" style="padding-top: 18px;">
+                            <div class="sign-uploader-grid">
+                                <!-- Upload Box -->
+                                <div class="sign-dropzone" id="sign-drop-zone">
+                                    <div class="dropzone-content">
+                                        <span class="upload-large-icon"></span>
+                                        <p>Drag and drop a traffic sign image here, or <span>browse files</span></p>
+                                        <span class="upload-limits">Supports JPG, PNG, WEBP</span>
+                                    </div>
+                                    <input type="file" id="sign-file-input" accept="image/*" class="hidden">
+                                </div>
+                                
+                                <!-- Preset Selector -->
+                                <div class="sign-presets-panel">
+                                    <h4>Or select a standard sign preset to analyze:</h4>
+                                    <div class="presets-grid" id="sign-presets-container">
+                                        <button class="sign-preset-chip" data-sign="speed-limit-50">
+                                            <span class="preset-sign-graphic red-circle">50</span>
+                                            Speed Limit 50
+                                        </button>
+                                        <button class="sign-preset-chip" data-sign="stop">
+                                            <span class="preset-sign-graphic stop-octagon">STOP</span>
+                                            Stop Sign
+                                        </button>
+                                        <button class="sign-preset-chip" data-sign="no-entry">
+                                            <span class="preset-sign-graphic no-entry-bar" style="background:#e11d48;border-radius:50%;color:white;border:4px solid white;font-size:0.85rem;display:flex;align-items:center;justify-content:center;">NO</span>
+                                            No Entry
+                                        </button>
+                                        <button class="sign-preset-chip" data-sign="no-parking">
+                                            <span class="preset-sign-graphic no-parking-circle" style="background:#2563eb;color:white;border-radius:50%;font-size:1.2rem;border:4px solid white;display:flex;align-items:center;justify-content:center;">P</span>
+                                            No Parking
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Recognition Results (hidden by default) -->
+                            <div class="sign-results-box hidden" id="sign-results-box">
+                                <div class="scanning-loader" id="sign-scanning-overlay">
+                                    <div class="scan-bar"></div>
+                                    <p>AI Scanning traffic sign graphic...</p>
+                                </div>
+
+                                <div class="sign-report-content hidden" id="sign-report-content">
+                                    <div class="sign-report-header">
+                                        <div class="sign-visual" id="sign-report-visual"></div>
+                                        <div class="sign-meta">
+                                            <span class="badge" id="sign-report-badge">Regulatory</span>
+                                            <h3 id="sign-report-title">Speed Limit 50</h3>
+                                            <p class="sign-law-code" id="sign-report-code">MVA Section 183</p>
+                                        </div>
+                                    </div>
+                                    <div class="sign-report-body">
+                                        <div class="report-field">
+                                            <span class="report-label">Legal Meaning & Requirement:</span>
+                                            <p class="report-value" id="sign-report-meaning">Vehicles are legally prohibited from travelling faster than 50 km/h on this route segment.</p>
+                                        </div>
+                                        <div class="report-field">
+                                            <span class="report-label">Violation Penalties:</span>
+                                            <p class="report-value text-accent" id="sign-report-fine">Base Fine: ₹1,000 (LMV) / Double for commercial vehicles.</p>
+                                        </div>
+                                        <div class="report-field">
+                                            <span class="report-label">Enforcement Advisory:</span>
+                                            <p class="report-value" id="sign-report-warning">Monitored heavily via radar cameras. Exceeding by 40+ km/h will result in on-spot license suspension.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 7: CITIZEN RIGHTS ASSISTANT -->
+                <section class="view-section hidden" id="view-rights">
+                    <div class="rights-dashboard flex-grow">
+                        <div class="rights-tab-buttons">
+                            <button class="rights-tab active" data-tab="legal-rights">Driver Rights & Police Powers</button>
+                            <button class="rights-tab" data-tab="dispute-helper">Challan Dispute Assistant</button>
+                            <button class="rights-tab" data-tab="rights-ai-assistant">AI Rights Assistant</button>
+                        </div>
+
+                        <!-- Tab 1: Driver Rights & Powers -->
+                        <div class="rights-tab-content" id="tab-legal-rights">
+                            <div class="glass-card">
+                                <div class="card-header border-bottom">
+                                    <h3>Your Traffic Rights & Guardrails</h3>
+                                </div>
+                                <div class="card-body accordion-container" style="padding-top: 18px;">
+                                    <div class="accordion-item">
+                                        <button class="accordion-trigger">
+                                            <span>Right 1: DigiLocker & Electronic Documents Validity</span>
+                                            <span class="accordion-arrow">▼</span>
+                                        </button>
+                                        <div class="accordion-panel">
+                                            <p>Under the IT Act 2000 and subsequent Ministry of Road Transport directives, digital vehicle documents stored in <strong>DigiLocker</strong> or <strong>mParivahan</strong> are legally identical to physical documents. Traffic officers cannot force you to present paper versions if digital ones are validated.</p>
+                                            <button class="suggest-chip btn-explain-right" data-right-key="right-1" style="margin-top: 10px; border-color: #34d399; color: #34d399; font-size: 0.72rem; padding: 4px 10px;">Simplify & Translate</button>
+                                        </div>
+                                    </div>
+                                    <div class="accordion-item">
+                                        <button class="accordion-trigger">
+                                            <span>Right 2: On-Spot Fine Collection Authority Limit</span>
+                                            <span class="accordion-arrow">▼</span>
+                                        </button>
+                                        <div class="accordion-panel">
+                                            <p>Only sub-inspectors or higher-ranking officers are authorized to issue on-spot fines. Head constables or constables can stop your vehicle but cannot collect fines unless they carry a government challan book or e-challan machine. You have the right to ask for an officer's rank ID.</p>
+                                            <button class="suggest-chip btn-explain-right" data-right-key="right-2" style="margin-top: 10px; border-color: #34d399; color: #34d399; font-size: 0.72rem; padding: 4px 10px;">Simplify & Translate</button>
+                                        </div>
+                                    </div>
+                                    <div class="accordion-item">
+                                        <button class="accordion-trigger">
+                                            <span>Right 3: Vehicle Seizure Protection Rules</span>
+                                            <span class="accordion-arrow">▼</span>
+                                        </button>
+                                        <div class="accordion-panel">
+                                            <p>Your vehicle can only be seized under specific conditions (e.g., driving without a registration permit, driving under extreme intoxication, or driving without license/insurance). An officer must provide a signed seizure receipt naming every item taken; they cannot simply take your keys without documentation.</p>
+                                            <button class="suggest-chip btn-explain-right" data-right-key="right-3" style="margin-top: 10px; border-color: #34d399; color: #34d399; font-size: 0.72rem; padding: 4px 10px;">Simplify & Translate</button>
+                                        </div>
+                                    </div>
+                                    <div class="accordion-item">
+                                        <button class="accordion-trigger">
+                                            <span>Right 4: Breathalyzer Test Rights & Safeguards</span>
+                                            <span class="accordion-arrow">▼</span>
+                                        </button>
+                                        <div class="accordion-panel">
+                                            <p>Before a breathalyzer test, you have the right to ensure the officer uses a fresh, sterilized straw mouthpiece. If you test positive (BAC >30mg/100ml blood), you can request a medical check at the nearest government hospital to get an exact blood sample report.</p>
+                                            <button class="suggest-chip btn-explain-right" data-right-key="right-4" style="margin-top: 10px; border-color: #34d399; color: #34d399; font-size: 0.72rem; padding: 4px 10px;">Simplify & Translate</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tab 2: Challan Dispute Helper -->
+                        <div class="rights-tab-content hidden" id="tab-dispute-helper">
+                            <div class="dispute-helper-grid">
+                                <div class="glass-card">
+                                    <div class="card-header border-bottom">
+                                        <h3>Build a Challan Dispute Draft</h3>
+                                    </div>
+                                    <div class="card-body form-container" style="padding-top: 18px;">
+                                        <div class="input-group">
+                                            <label for="disp-challan-no">Challan Number</label>
+                                            <input type="text" id="disp-challan-no" placeholder="e.g. DL84920402">
+                                        </div>
+                                        <div class="input-group">
+                                            <label for="disp-vehicle-no">Vehicle Registration Number</label>
+                                            <input type="text" id="disp-vehicle-no" placeholder="e.g. KA-03-MK-1234">
+                                        </div>
+                                        <div class="input-group">
+                                            <label for="disp-reason">Reason for Dispute</label>
+                                            <select id="disp-reason">
+                                                <option value="seatbelt-false">Obstructed AI camera (falsely claimed no seatbelt)</option>
+                                                <option value="obscured-sign">Speed limit signboard was hidden/invisible behind trees</option>
+                                                <option value="sold-vehicle">Vehicle was sold prior to date of offense</option>
+                                                <option value="emergency-run">Emergency hospital vehicle run (medical exemption)</option>
+                                            </select>
+                                        </div>
+                                        <div class="input-group">
+                                            <label for="disp-details">Additional Details & Evidence Summary</label>
+                                            <input type="text" id="disp-details" placeholder="Explain the situation in details...">
+                                        </div>
+                                        <button class="btn-primary" id="btn-generate-dispute" style="width: 100%; height: 44px; display: flex; align-items: center; justify-content: center;">
+                                            Generate Formal Dispute Draft
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="glass-card">
+                                    <div class="card-header border-bottom">
+                                        <h3>Generated Dispute Document</h3>
+                                    </div>
+                                    <div class="card-body" style="padding-top: 18px;">
+                                        <div class="dispute-letter-box" id="dispute-letter-box">
+                                            <div class="empty-state">Fill out the questionnaire and click generate to build your official dispute letter.</div>
+                                        </div>
+                                        <button class="btn-secondary hidden" id="btn-print-dispute" style="width: 100%; margin-top: 12px;">
+                                            Print / Save Draft PDF
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tab 3: AI Rights Assistant -->
+                        <div class="rights-tab-content hidden" id="tab-rights-ai-assistant">
+                            <div class="glass-card chatbot-card flex-grow" style="height: 520px; display: flex; flex-direction: column;">
+                                <div class="card-header border-bottom">
+                                    <div class="card-title-group">
+                                        <div class="bot-avatar">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px;">
+                                                <path d="M12 2a10 10 0 0 1 10 10c0 5.523-4.477 10-10 10S2 17.523 2 12A10 10 0 0 1 12 2z"/>
+                                                <path d="M12 18v-4M8 10h8"/>
+                                                <circle cx="9" cy="8" r="1"/>
+                                                <circle cx="15" cy="8" r="1"/>
+                                            </svg>
+                                            <span class="active-indicator"></span>
+                                        </div>
+                                        <div>
+                                            <h3>Citizen Rights AI Assistant</h3>
+                                            <span class="subtitle">Understand your rights and get laws simplified in your language</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="chat-messages" id="rights-chat-messages-container" style="flex-grow: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 12px;">
+                                    <div class="msg bot-msg">
+                                        <div class="msg-bubble">
+                                            Hello! I'm your <strong>Citizen Rights AI Assistant</strong>.<br><br>
+                                            I can help simplify complex traffic laws and explain your rights. Ask me questions like:
+                                            <ul>
+                                                <li>Explain Section 185 MVA in Tamil</li>
+                                                <li>Explain Section 183 in simple language</li>
+                                                <li>What are my rights if stopped by a traffic cop?</li>
+                                            </ul>
+                                        </div>
+                                        <span class="msg-time">Just now</span>
+                                    </div>
+                                </div>
+                                <div class="suggestion-chips-container" id="rights-chat-suggestions" style="padding: 10px 15px; display: flex; gap: 8px; flex-wrap: wrap;">
+                                    <button class="suggest-chip" data-query="Explain Section 185 MVA in Tamil">Section 185 in Tamil</button>
+                                    <button class="suggest-chip" data-query="Explain helmet law in Hindi">Helmet Law in Hindi</button>
+                                    <button class="suggest-chip" data-query="What are my rights if a cop asks for my keys?">My Vehicle Seizure Rights</button>
+                                </div>
+                                <div class="chat-input-area" style="padding: 12px 15px;">
+                                    <button id="btn-voice-rights-chat" class="btn-mic" title="Voice Input" aria-label="Start voice input for rights chat">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                                            <line x1="12" y1="19" x2="12" y2="23"/>
+                                            <line x1="8" y1="23" x2="16" y2="23"/>
+                                        </svg>
+                                    </button>
+                                    <input type="text" id="rights-chat-input" placeholder="Ask about rights, sections, or translate..." autocomplete="off" style="flex-grow: 1; padding: 10px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.05); color: #fff; font-size: 0.9rem;">
+                                    <button id="btn-send-rights-chat" class="btn-send" style="padding: 10px 15px; background: var(--accent, #6366f1); border: none; border-radius: 8px; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s;">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px;">
+                                            <line x1="22" y1="2" x2="11" y2="13"/>
+                                            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 8: SETTINGS & PREFERENCES -->
+                <section class="view-section hidden" id="view-settings">
+                    <div class="settings-grid">
+                        <!-- Location & GPS Settings Card -->
+                        <div class="glass-card panel-location">
+                            <div class="card-header border-bottom">
+                                <div class="card-title-group">
+                                    <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                                        <circle cx="12" cy="10" r="3"/>
+                                    </svg>
+                                    <h3>Jurisdiction Location Settings</h3>
+                                </div>
+                                <button class="btn-icon" id="btn-gps" title="Use Real GPS Location">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="12" cy="12" r="10"/>
+                                        <path d="M12 2v4M12 18v4M4 12H2M22 12h-4"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="card-body" style="padding-top: 18px;">
+                                <div class="control-row">
+                                    <div class="input-group">
+                                        <label for="select-country">Country</label>
+                                        <select id="select-country">
+                                            <option value="IND">India</option>
+                                            <option value="USA">United States</option>
+                                            <option value="GBR">United Kingdom</option>
+                                            <option value="AUS">Australia</option>
+                                            <option value="SGP">Singapore</option>
+                                            <option value="ARE">UAE</option>
+                                            <option value="NPL">Nepal</option>
+                                            <option value="BTN">Bhutan</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="control-row col-2">
+                                    <div class="input-group">
+                                        <label for="select-state">State / Region</label>
+                                        <select id="select-state"></select>
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="select-city">City / District</label>
+                                        <select id="select-city"></select>
+                                    </div>
+                                </div>
+                                <div id="gps-status-msg" class="gps-status hidden"></div>
+                            </div>
+                        </div>
+
+                        <!-- API Settings & Preferences -->
+                        <div class="glass-card panel-preferences">
+                            <div class="card-header border-bottom">
+                                <div class="card-title-group">
+                                    <span class="card-icon"></span>
+                                    <h3>AI Engine & Mode Preferences</h3>
+                                </div>
+                            </div>
+                            <div class="card-body" style="padding-top: 18px;">
+                                <div class="toggle-container" style="margin-top: 0; margin-bottom: 20px;">
+                                    <div class="toggle-info">
+                                        <span class="toggle-title">Offline Cache Mode</span>
+                                        <span class="toggle-desc">Force app to run entirely offline on IndexedDB cache</span>
+                                    </div>
+                                    <label class="switch">
+                                        <input type="checkbox" id="toggle-offline">
+                                        <span class="slider round"></span>
+                                    </label>
+                                </div>
+
+                                <div class="input-group">
+                                    <label for="api-key-input">Groq API Key (gsk_...)</label>
+                                    <input type="password" id="api-key-input" placeholder="Enter your Groq API key (gsk_...)">
+                                    <span style="font-size: 0.72rem; color: var(--text-muted); margin-top: 4px; display: block;">Saved locally in your browser storage. Get free key at console.groq.com</span>
+                                </div>
+                                <button class="btn-primary" id="btn-save-api-key" style="width: 100%; height: 40px; margin-top: 8px;">
+                                    Save Preferences
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+            </div>
+            
+            <footer class="app-footer-bar">
+                <p>© 2026 DriveLegal · AI Traffic Law Intelligence · Road Safety Hackathon 2026 · Offline-ready · Globally applicable</p>
+            </footer>
+        </div>
+    </div>
+
+    <!-- AI Legal Simplifier & Translator Modal -->
+    <div id="simplifier-modal" class="simplifier-modal hidden">
+        <div class="simplifier-modal-backdrop" id="simplifier-modal-backdrop"></div>
+        <div class="simplifier-modal-content glass-card">
+            <div class="simplifier-modal-header">
+                <div class="modal-title-group">
+                    <span class="modal-icon" style="font-size: 1.5rem; margin-right: 10px;"></span>
+                    <div>
+                        <h3 id="simplifier-title" style="margin: 0; font-size: 1.1rem; font-weight: 600; color: var(--text-primary);">AI Legal Simplifier & Translator</h3>
+                        <span class="subtitle" id="simplifier-subtitle" style="font-size: 0.76rem; color: var(--text-secondary);">MVA Section 185 · Drunk Driving</span>
+                    </div>
+                </div>
+                <button class="btn-icon btn-modal-close" id="btn-simplifier-close" title="Close Modal">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="simplifier-modal-body">
+                <!-- Translation Tabs -->
+                <div class="simplifier-tabs">
+                    <button class="simplifier-tab active" data-lang="english">English</button>
+                    <button class="simplifier-tab" data-lang="tamil">தமிழ் (Tamil)</button>
+                    <button class="simplifier-tab" data-lang="hindi">हिंदी (Hindi)</button>
+                    <button class="simplifier-tab" data-lang="telugu">తెలుగు (Telugu)</button>
+                </div>
+
+                <div class="simplifier-content-wrapper">
+                    <!-- Loading indicator -->
+                    <div id="simplifier-loading" class="simplifier-loading hidden">
+                        <div class="pulse-loader"></div>
+                        <p>AI generating simplified translations...</p>
+                    </div>
+                    <!-- Content panes -->
+                    <div id="simplifier-text-container" class="simplifier-text-container">
+                        <div id="simplifier-text">Simplified text content goes here...</div>
+                    </div>
+                </div>
+            </div>
+            <div class="simplifier-modal-footer">
+                <button class="btn-secondary" id="btn-simplifier-tts" style="display: flex; align-items: center; justify-content: center; gap: 6px;">
+                    Listen (TTS)
+                </button>
+                <button class="btn-primary" id="btn-simplifier-copy" style="display: flex; align-items: center; justify-content: center; gap: 6px;">
+                    Copy Text
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Voice Assistant Button -->
+    <button id="btn-floating-voice" class="floating-voice-btn" title="Voice Assistant" aria-label="Open voice assistant">
+        <svg id="voice-mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="23"/>
+            <line x1="8" y1="23" x2="16" y2="23"/>
+        </svg>
+        <span class="voice-pulse-ring"></span>
+        <span class="voice-pulse-ring ring-2"></span>
+    </button>
+
+    <!-- Voice Assistant Overlay Modal -->
+    <div id="voice-overlay" class="voice-overlay hidden">
+        <div class="voice-overlay-content">
+            <div class="voice-orb-container">
+                <div class="voice-orb" id="voice-orb">
+                    <div class="voice-orb-inner">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                            <line x1="12" y1="19" x2="12" y2="23"/>
+                            <line x1="8" y1="23" x2="16" y2="23"/>
+                        </svg>
+                    </div>
+                    <div class="voice-wave-bar"></div>
+                    <div class="voice-wave-bar"></div>
+                    <div class="voice-wave-bar"></div>
+                    <div class="voice-wave-bar"></div>
+                    <div class="voice-wave-bar"></div>
+                    <div class="voice-wave-bar"></div>
+                    <div class="voice-wave-bar"></div>
+                </div>
+            </div>
+
+            <div class="voice-status-text" id="voice-status-text">Tap mic — speak in any language</div>
+            <div class="voice-transcript" id="voice-transcript"></div>
+
+            <div class="voice-controls">
+                <button class="voice-ctrl-btn" id="btn-voice-tts-toggle" title="Toggle AI voice response">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                    </svg>
+                    <span>AI Voice</span>
+                </button>
+                <button class="voice-ctrl-btn voice-ctrl-main" id="btn-voice-listen" title="Start listening">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                        <line x1="12" y1="19" x2="12" y2="23"/>
+                        <line x1="8" y1="23" x2="16" y2="23"/>
+                    </svg>
+                    <span>Speak</span>
+                </button>
+                <button class="voice-ctrl-btn" id="btn-voice-close" title="Close voice assistant">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                    <span>Close</span>
+                </button>
+            </div>
+
+            <div class="voice-lang-selector">
+                <label>Language:</label>
+                <select id="voice-lang-select">
+                    <option value="auto" selected>Auto-Detect</option>
+                    <option value="en-IN">English</option>
+                    <option value="ta-IN">Tamil தமிழ்</option>
+                    <option value="hi-IN">Hindi हिंदी</option>
+                    <option value="te-IN">Telugu తెలుగు</option>
+                    <option value="ml-IN">Malayalam മലയാളം</option>
+                </select>
+            </div>
+
+            <div class="voice-context-selector">
+                <label>Send to:</label>
+                <select id="voice-context-select">
+                    <option value="ai-assistant">AI Assistant</option>
+                    <option value="rights">Citizen Rights Assistant</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
